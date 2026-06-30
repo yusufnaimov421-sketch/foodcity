@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Food City — Меню{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-bg">
+        <div class="hero-overlay"></div>
+        <div class="hero-pattern"></div>
+    </div>
+    <div class="hero-content">
+        <p class="hero-eyebrow" data-t="welcome">Кош келиңиздер</p>
+        <h1 class="hero-title">
+            <span class="hero-title-main">Food</span>
+            <span class="hero-title-italic">City</span>
+        </h1>
+        <p class="hero-subtitle" data-t="hero_sub">Чыгыштын сулуулугун заманбап даам менен айкалыштырдык</p>
+        <a href="#categories" class="hero-cta">
+            <span data-t="see_menu">Менюну көрүү</span>
+            <span class="cta-arrow">↓</span>
+        </a>
+    </div>
+    <div class="hero-scroll-hint"><div class="scroll-line"></div></div>
+</section>
+
+<!-- Popular Items -->
+{% if popular_items %}
+<section class="section popular-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag" data-t="recommended">⭐ Сунуштайбыз</span>
+            <h2 class="section-title" data-t="popular">Популярдуу Тамактар</h2>
+        </div>
+        <div class="popular-grid" id="popularGrid">
+            {% for item in popular_items %}
+            <div class="popular-card" style="animation-delay:{{ forloop.counter0 }}00ms">
+                <div class="popular-card-img">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="" loading="lazy">
+                    {% else %}
+                        <div class="img-placeholder">{{ item.category.icon }}</div>
+                    {% endif %}
+                    {% if item.is_new %}<span class="badge badge-new" data-t="badge_new">Жаңы</span>{% endif %}
+                    <span class="badge badge-popular" data-t="badge_top">⭐ Топ</span>
+                </div>
+                <div class="popular-card-body">
+                    <span class="card-category" id="pop-cat-{{ forloop.counter0 }}">{{ item.category.icon }}</span>
+                    <h3 class="card-title" id="pop-name-{{ forloop.counter0 }}">—</h3>
+                    <p class="card-desc" id="pop-desc-{{ forloop.counter0 }}"></p>
+                    {% if item.has_second_price %}
+                    <div class="card-price-rows">
+                        <span class="card-price-row">{{ item.weight }} — {{ item.formatted_price }} <span data-t="som">сом</span></span>
+                        <span class="card-price-row">{{ item.weight_2 }} — {{ item.formatted_price_2 }} <span data-t="som">сом</span></span>
+                    </div>
+                    {% else %}
+                    <div class="card-footer">
+                        <span class="card-price">{{ item.formatted_price }} <span data-t="som">сом</span></span>
+                        {% if item.weight %}<span class="card-weight">{{ item.weight }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Categories -->
+<section class="section categories-section" id="categories">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag" data-t="menu_label">🍽️ Меню</span>
+            <h2 class="section-title" data-t="categories">Категориялар</h2>
+            <p class="section-desc" data-t="cat_desc">Керектүү бөлүмдү тандап, тамактар менен таанышыңыз</p>
+        </div>
+        {% if categories %}
+        <div class="categories-grid" id="categoriesGrid">
+            {% for category in categories %}
+            <a href="{% url 'menu:category_detail' category.slug %}"
+               class="category-card {% if category.image %}has-photo{% endif %}"
+               id="cat-card-{{ forloop.counter0 }}"
+               style="animation-delay:{{ forloop.counter0 }}50ms{% if category.image %};background-image:url('{{ category.image.url }}'){% endif %}">
+                {% if category.image %}
+                    <div class="cat-photo-overlay"></div>
+                    <div class="cat-card-photo-inner">
+                        <h3 class="cat-name-photo" id="cat-name-{{ forloop.counter0 }}">—</h3>
+                    </div>
+                {% else %}
+                <div class="cat-card-inner">
+                    <div class="cat-icon">{{ category.icon }}</div>
+                    <h3 class="cat-name" id="cat-name-{{ forloop.counter0 }}">—</h3>
+                    <span class="cat-count" id="cat-count-{{ forloop.counter0 }}"
+                          data-count="{{ category.get_active_items.count }}">
+                        {{ category.get_active_items.count }} тамак
+                    </span>
+                    <div class="cat-arrow">→</div>
+                </div>
+                <div class="cat-card-glow"></div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🍽️</div>
+            <h3 data-t="menu_empty">Меню азырынча бош</h3>
+            <p data-t="menu_soon">Жакында жаңы тамактар кошулат!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- QR Promo -->
+<section class="section qr-promo-section">
+    <div class="container">
+        <div class="qr-promo-card">
+            <div class="qr-promo-content">
+                <span class="section-tag" data-t="qr_conv">📱 Ыңгайлуу</span>
+                <h2 class="qr-promo-title" data-t="qr_title">QR Код аркылуу менюну бөлүшүңүз</h2>
+                <p class="qr-promo-desc" data-t="qr_desc">Столго QR код коюңуз — меймандар сканерлешти жана меню даяр!</p>
+                <a href="{% url 'qrcode_generator:qr_page' %}" class="btn-primary" data-t="qr_btn">QR Код Түзүү →</a>
+            </div>
+            <div class="qr-promo-visual">
+                <div class="qr-mock">
+                    <div class="qr-mock-inner">
+                        <div class="qr-grid">
+                            {% for i in "123456789" %}
+                            <div class="qr-cell {% cycle 'dark' 'light' 'dark' 'light' 'dark' 'light' 'dark' 'light' 'dark' %}"></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <p class="qr-mock-label" data-t="qr_scan">Скандаңыз →</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Inject server data -->
+<script>
+window.FC_CATS    = {{ cats_json|safe }};
+window.FC_POPULAR = {{ popular_json|safe }};
+</script>
+{% endblock %}

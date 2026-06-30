@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.icon }} {{ category.name }} — Food City{% endblock %}
+
+{% block content %}
+
+<!-- Page Hero -->
+<section class="page-hero-mini">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{% url 'menu:home' %}" data-t="back_home">🏠 Башкы бет</a>
+            <span class="breadcrumb-sep">/</span>
+            <span id="pageCatName">{{ category.icon }}</span>
+        </nav>
+        <div class="page-hero-content">
+            <span class="page-icon">{{ category.icon }}</span>
+            <h1 class="page-title" id="pageCatTitle">—</h1>
+            <p class="page-desc" id="pageCatDesc"></p>
+        </div>
+    </div>
+</section>
+
+<!-- Sticky Category Nav -->
+<div class="cat-nav-bar">
+    <div class="container">
+        <div class="cat-nav-scroll" id="catNavScroll">
+            {% for cat in all_categories %}
+            <a href="{% url 'menu:category_detail' cat.slug %}"
+               class="cat-nav-btn {% if cat.slug == category.slug %}active{% endif %}"
+               id="nav-cat-{{ forloop.counter0 }}">
+                {{ cat.icon }} <span class="nav-cat-name-{{ forloop.counter0 }}">—</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Menu Items -->
+<section class="section menu-section">
+    <div class="container">
+        {% if items %}
+        <div class="menu-header-row">
+            <p class="items-count">
+                <span class="items-count-num">{{ items.count }}</span>
+                <span id="itemsFoundText" data-count="{{ items.count }}" data-t="dishes_found"> тамак табылды</span>
+            </p>
+            <div class="filter-row">
+                <button class="filter-btn active" data-filter="all"     data-t="all">Баары</button>
+                <button class="filter-btn"         data-filter="popular" data-t="top">⭐ Популярдуу</button>
+                <button class="filter-btn"         data-filter="new"     data-t="new_badge">🆕 Жаңы</button>
+            </div>
+        </div>
+
+        <div class="menu-grid" id="menuGrid">
+            {% for item in items %}
+            <div class="menu-card"
+                 id="menu-card-{{ forloop.counter0 }}"
+                 data-popular="{% if item.is_popular %}true{% else %}false{% endif %}"
+                 data-new="{% if item.is_new %}true{% else %}false{% endif %}"
+                 style="animation-delay:{{ forloop.counter0 }}80ms">
+                <div class="menu-card-img">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="" loading="lazy">
+                    {% else %}
+                        <div class="img-placeholder large">{{ category.icon }}</div>
+                    {% endif %}
+                    <div class="menu-badges">
+                        {% if item.is_new %}<span class="badge badge-new" data-t="badge_new">Жаңы</span>{% endif %}
+                        {% if item.is_popular %}<span class="badge badge-popular" data-t="badge_top">⭐ Топ</span>{% endif %}
+                    </div>
+                    <div class="img-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3 class="menu-card-title" id="item-name-{{ forloop.counter0 }}">—</h3>
+                    <p class="menu-card-desc"   id="item-desc-{{ forloop.counter0 }}"></p>
+
+                    {% if item.has_second_price %}
+                    <div class="menu-price-rows">
+                        <div class="price-row">
+                            <span class="price-row-weight"
+                                  {% if item.weight_unit == 'dona' %}data-dona="{{ item.weight }}"{% endif %}>{% if item.weight_unit == 'dona' %}{{ item.weight }} <span class="dona-word">дона</span>{% else %}{{ item.weight }}{% endif %}</span>
+                            <span class="price-row-amount">{{ item.formatted_price }} <span data-t="som">сом</span></span>
+                        </div>
+                        <div class="price-row">
+                            <span class="price-row-weight"
+                                  {% if item.weight_unit == 'dona' %}data-dona="{{ item.weight_2 }}"{% endif %}>{% if item.weight_unit == 'dona' %}{{ item.weight_2 }} <span class="dona-word">дона</span>{% else %}{{ item.weight_2 }}{% endif %}</span>
+                            <span class="price-row-amount">{{ item.formatted_price_2 }} <span data-t="som">сом</span></span>
+                        </div>
+                        {% if item.has_third_price %}
+                        <div class="price-row">
+                            <span class="price-row-weight"
+                                  {% if item.weight_unit == 'dona' %}data-dona="{{ item.weight_3 }}"{% endif %}>{% if item.weight_unit == 'dona' %}{{ item.weight_3 }} <span class="dona-word">дона</span>{% else %}{{ item.weight_3 }}{% endif %}</span>
+                            <span class="price-row-amount">{{ item.formatted_price_3 }} <span data-t="som">сом</span></span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="menu-card-footer">
+                        <div class="menu-price">
+                            <span class="price-amount">{{ item.formatted_price }}</span>
+                            <span class="price-currency" data-t="som">сом</span>
+                        </div>
+                        {% if item.weight %}
+                        <span class="menu-weight"
+                              {% if item.weight_unit == 'dona' %}data-dona="{{ item.weight }}"{% endif %}>{% if item.weight_unit == 'dona' %}{{ item.weight }} <span class="dona-word">дона</span>{% else %}{{ item.weight }}{% endif %}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="filter-empty" id="filterEmpty" style="display:none;">
+            <div class="empty-icon">🔍</div>
+            <h3 data-t="no_filter">Натыйжа табылган жок</h3>
+            <p data-t="no_filter_s">Бул чыпка боюнча тамактар жок</p>
+            <button class="btn-secondary" onclick="resetFilter()" data-t="show_all">Баарын көрсөтүү</button>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">{{ category.icon }}</div>
+            <h3 data-t="no_items">Бул категорияда тамактар жок</h3>
+            <p data-t="no_items_s">Жакында жаңылыктар кошулат!</p>
+            <a href="{% url 'menu:home' %}" class="btn-secondary" data-t="back_home">← Башкы бетке кайтуу</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Other Categories -->
+<section class="section other-cats-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag" data-t="other_cats">Башка категориялар</span>
+        </div>
+        <div class="other-cats-grid">
+            {% for cat in all_categories %}{% if cat.slug != category.slug %}
+            <a href="{% url 'menu:category_detail' cat.slug %}"
+               class="other-cat-pill" id="other-cat-{{ forloop.counter0 }}">
+                <span>{{ cat.icon }}</span>
+                <span class="other-cat-name-{{ forloop.counter0 }}">—</span>
+                <span class="pill-arrow">→</span>
+            </a>
+            {% endif %}{% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Inject data -->
+<script>
+window.FC_CAT      = {{ cat_json|safe }};
+window.FC_ALL_CATS = {{ all_cats_json|safe }};
+window.FC_ITEMS    = {{ items_json|safe }};
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const filterBtns  = document.querySelectorAll('.filter-btn');
+const menuGrid    = document.getElementById('menuGrid');
+const filterEmpty = document.getElementById('filterEmpty');
+
+filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilter(btn.dataset.filter);
+    });
+});
+function applyFilter(f) {
+    const cards = menuGrid ? menuGrid.querySelectorAll('.menu-card') : [];
+    let vis = 0;
+    cards.forEach(c => {
+        let show = f === 'all' || (f === 'popular' && c.dataset.popular === 'true') || (f === 'new' && c.dataset.new === 'true');
+        c.style.display = show ? '' : 'none';
+        if (show) vis++;
+    });
+    if (filterEmpty) filterEmpty.style.display = vis === 0 ? 'block' : 'none';
+    if (menuGrid)    menuGrid.style.display    = vis === 0 ? 'none'  : '';
+}
+function resetFilter() {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-filter="all"]').classList.add('active');
+    applyFilter('all');
+}
+</script>
+{% endblock %}

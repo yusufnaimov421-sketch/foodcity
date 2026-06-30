@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}QR Код — Food City{% endblock %}
+
+{% block content %}
+<section class="section qr-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag" data-t="qr_page_tag">📱 QR Код</span>
+            <h1 class="section-title" data-t="qr_page_h1">Сайттын QR Коду</h1>
+            <p class="section-desc" data-t="qr_page_sub">Ушул QR кодду сканерлеп, менюга кириңиз</p>
+        </div>
+        <div class="qr-page-card">
+            <div class="qr-display-col">
+                <div class="qr-frame">
+                    <div class="qr-frame-label" data-t="qr_name">Food City</div>
+                    <div class="qr-image-wrap">
+                        <img src="{% url 'qrcode_generator:qr_svg' %}" alt="QR Code" class="qr-image" id="qrImg">
+                    </div>
+                    <div class="qr-frame-footer">
+                        <span class="qr-frame-icon">🍽️</span>
+                        <span data-t="scan_label">Менюну көрүү үчүн сканерлеңиз</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qr-info-col">
+                <div class="qr-info-header">
+                    <h2 data-t="qr_name">Food City</h2>
+                    <p class="qr-subtitle" data-t="qr_digi">Санарип Меню</p>
+                </div>
+                <div class="qr-url-box">
+                    <label data-t="qr_site_lbl">Сайттын дареги:</label>
+                    <div class="url-copy-row">
+                        <span class="qr-url" id="siteUrl">{{ site_url }}</span>
+                        <button class="copy-btn" onclick="copyUrl()" data-t="qr_copy">📋</button>
+                    </div>
+                    <div class="copy-confirm" id="copyConfirm" data-t="qr_copied">✓ Көчүрүлдү!</div>
+                </div>
+                <div class="qr-actions">
+                    <a href="{% url 'qrcode_generator:download_qr' %}" class="btn-primary btn-full" data-t="qr_dl">⬇ PNG форматында жүктөп алуу</a>
+                    <button onclick="window.print()" class="btn-secondary btn-full" data-t="qr_print">🖨 Басып чыгаруу</button>
+                </div>
+                <div class="qr-instructions">
+                    <h4 data-t="qr_how">📋 Колдонуу нускамасы</h4>
+                    <ol>
+                        <li><span class="step-num">1</span><span data-t="qr_s1">QR кодду жогорудагы баскыч аркылуу жүктөп алыңыз</span></li>
+                        <li><span class="step-num">2</span><span data-t="qr_s2">Принтер менен чыгарыңыз (A4 же A5 формат сунушталат)</span></li>
+                        <li><span class="step-num">3</span><span data-t="qr_s3">Ар бир столдун үстүнө коюңуз</span></li>
+                        <li><span class="step-num">4</span><span data-t="qr_s4">Меймандар телефон камерасы менен сканерлешет — меню ачылат</span></li>
+                        <li><span class="step-num">5</span><span data-t="qr_s5">Официант жанына келип заказды оозеки кабыл алат</span></li>
+                    </ol>
+                </div>
+                <div class="qr-tip">
+                    <span class="tip-icon">💡</span>
+                    <p data-t="qr_tip">Кеңеш: Сайттын дареги өзгөрбөсө, QR код да өзгөрбөйт.</p>
+                </div>
+            </div>
+        </div>
+        <div class="print-notice">
+            <p data-t="qr_print_n">🖨 Басып чыгаруу баскычы басылганда фақат QR код чыгат.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyUrl() {
+    const url = document.getElementById('siteUrl').innerText;
+    navigator.clipboard.writeText(url).then(() => {
+        const el = document.getElementById('copyConfirm');
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 2000);
+    });
+}
+</script>
+<style>
+@media print {
+    .site-header,.site-footer,.qr-info-col,.section-header,.print-notice { display:none!important; }
+    .qr-page-card { grid-template-columns:1fr!important; padding:20px!important; border:none!important; }
+    .qr-display-col { display:flex; justify-content:center; }
+    .qr-frame { border:3px solid #333!important; background:white!important; color:black!important; }
+    .qr-image { width:300px!important; height:300px!important; }
+    body { background:white!important; }
+    .section { padding:20px 0!important; }
+}
+</style>
+{% endblock %}
